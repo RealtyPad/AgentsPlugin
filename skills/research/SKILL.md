@@ -38,6 +38,7 @@ description: >-
 
 ```
 Research Progress:
+- [ ] 0. **Facts first:** call `get_deal_facts` (v2 connector: `utility_property_get`) before any scrape. It returns every property fact with each source's value and status (agree / conflict / unknown + sources tried), all valuations with `spread_pct`, `tax.investor` and `tax.owner_bill`, and `open_questions`. Work `open_questions` first; do not re-scrape what it already holds
 - [ ] 1. Load deal (`get_deal` **core**) + `list_comments` / handoffs / `list_deal_comps` + read ``data_gaps`` (any blocking=true → fill before UW)
 - [ ] 2. Note strategy money gaps from ``strategy_intent`` when set (else ``income_strategy``): ltr rent | str ADR+occ | flip/wholesale/redevelop ARV (exit/land) — intent can emit multiple (e.g. rent + adr)
 - [ ] 3. Market trends: call **`ensure_geo_markets`** when geos missing (pass neighborhood when known), then read `markets[].latest_by_source`; gap-fill with **`refresh_deal_trends(gap_fill=true)`** or surgical refresh when stale/missing to brief (ZHVI/ZORI/AirROI chips + `period_count`). Do **not** tenant-upsert catalog CSVs; do **not** use `refresh_deal_trends` force or LLM-parse ZHVI/ZORI. Power tools (`refresh_catalog_trends` / `refresh_airroi_trends`) only when surgical.
@@ -48,7 +49,7 @@ Research Progress:
 - [ ] 5b. Amenities when the listing shows them (`update_deal_property` amenities replace-array — never invent). Attach every portal detail URL found via `add_deal_listing` / ingest `listing_urls` (not only primary `source_url`).
 - [ ] 5c. Property **attributes** (Interior/Exterior/parking/subdivision/`mls_id`/etc. from portal detail grids — HAR, Zillow, …): patch `update_deal_property` `attributes` JSONB (top-level shallow merge; null deletes a key). Soft convention keys in the glossary. Hosted listing refresh automations fill attributes the same way. **Do not** build portal feature adapters — research the detail page and patch. HOA/maintenance fee → `update_deal` `hoa_monthly` (or refresh `hoa_monthly` field) — never leave HOA inside attributes.
 - [ ] 6. lat/lng (portal/MLS coords preferred; else Nominatim backfill)
-- [ ] 7. tax_annual from **assessor history**, not listing quote alone. Prefer `listingTaxHistory` / `_details.taxHistory` already on the Zillow detail payload (persist via `add_deal_appraisal_tax_history`, `sync_deal_tax=true` for the current UW year). County CAD sites often block automation (`robots.txt`) — do not scrape them. If ingest already stored history, reuse it.
+- [ ] 7. tax_annual from **assessor history**, not listing quote alone. When `get_deal_facts` shows `tax.owner_bill.reference_only` = true (owner exemptions), that bill is reference only: never use it as the investor's tax; use `tax.investor` as the estimate. Prefer `listingTaxHistory` / `_details.taxHistory` already on the Zillow detail payload (persist via `add_deal_appraisal_tax_history`, `sync_deal_tax=true` for the current UW year). County CAD sites often block automation (`robots.txt`) — do not scrape them. If ingest already stored history, reuse it.
 - [ ] 8. HOA if condo/HOA community
 - [ ] 9. Income inputs: rent comps | ADR+occ | ARV+repairs (null if unknown) — store comps via add_deal_comp; for CapEx use the **`cost-estimate`** skill (HD materials + labor ranges)
 - [ ] 10. insurance_annual if a real quote exists; else leave profile/STR default
@@ -63,6 +64,7 @@ RealtyPad MCP tools (same API as the hosted app):
 
 | Step | Tool |
 |------|------|
+| Facts | `get_deal_facts` (first; v2: `utility_property_get`) |
 | Load | `get_deal` (core), `list_comments`, `list_deal_comps` |
 | Market cache | via the **`trends`** skill (`ensure_geo_markets` → scan/gap_fill via `refresh_deal_trends`; surgical: `refresh_catalog_trends` / `refresh_airroi_trends`; tenant upsert only for custom overlays) |
 | Patch | `update_deal` / **`update_deals`** (**money** + `listing_description` only — no status/rationale; prefer bulk for multi-deal fills); **`update_deal_property`** (beds/baths/sqft/year_built/lot_size_acres/property_type/amenities/`attributes`/address — not on `update_deal`) |
@@ -118,7 +120,7 @@ For AS-IS / incomplete reno listings: set `needs_rehab=true` (do not invent CapE
 
 | Field | Acceptable sources |
 |-------|-------------------|
-| Tax | **Assessor history first:** Zillow detail `listingTaxHistory` / `_details.taxHistory` (already fetched at ingest — [zillow.md](../ingest/references/data-sources/zillow.md)), HUD/Auction docs, or county CAD **when the site allows**. Listing-quoted tax is **not** final — it can be ±20–35% off (homestead cap, exemptions). Store multi-year via `add_deal_appraisal_tax_history` (bulk) or `add_deal_appraisal_tax`; set UW with `sync_deal_tax_as_of` / `sync_deal_tax=true` — the platform **derives post-sale tax** (ask/purchase × median effective rate from history) and keeps it **estimated**. Never copy seller `taxPaid` with exemptions as verified. If the latest year jumps **>15%**, flag likely homestead-cap removal. County CAD (`traviscad.org`, etc.) often `ROBOTS_DISALLOWED` — respect robots.txt; do not work around. |
+| Tax | **Assessor history first:** Zillow detail `listingTaxHistory` / `_details.taxHistory` (already fetched at ingest — [zillow.md](../ingest/references/data-sources/zillow.md)), HUD/Auction docs, or county CAD **when the site allows**. Listing-quoted tax is **not** final — it can be ±20–35% off (homestead cap, exemptions). Store multi-year via `add_deal_appraisal_tax_history` (bulk) or `add_deal_appraisal_tax`; set UW with `sync_deal_tax_as_of` / `sync_deal_tax=true` — the platform **derives post-sale tax** (ask/purchase × median effective rate from history) and keeps it **estimated**. Never copy seller `taxPaid` with exemptions as verified. Read `get_deal_facts` first: `tax.investor` (selected value × local rate) and `tax.owner_bill`. When `tax.owner_bill.reference_only` is true (owner exemptions a buyer would lose), that bill is **never** the investor's tax: use `tax.investor` as the estimate. A value spread over **25%** (`value.spread_pct`) means the valuations disagree: say so in the brief and do not pick a value silently. Work `open_questions` before re-scraping. If the latest year jumps **>15%**, flag likely homestead-cap removal. County CAD (`traviscad.org`, etc.) often `ROBOTS_DISALLOWED` — respect robots.txt; do not work around. |
 | HOA | Listing, HOA docs, builder page, MLS |
 | Rent | Listed rent, lease, comps; Zestimate = estimate |
 | ADR / occ | Airbnb/VRBO comps, [VRBO](../ingest/references/data-sources/vrbo.md) geo, [AirDNA](../ingest/references/data-sources/airdna.md) on known Airbnb URLs, market reports — never invent |

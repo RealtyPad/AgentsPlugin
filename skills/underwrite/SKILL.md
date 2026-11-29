@@ -16,6 +16,7 @@ description: >-
 
 - **Never invent numbers.** Prefer null over fiction. Mark estimates in comments / `raw`.
 - Read **comments + open `action_needed` handoffs** (and `list_scenario_runs`) before recommending next steps — not a second observation diary.
+- **Read `get_deal_facts` (v2: `utility_property_get`) before UW.** A fact marked conflict, or unknown for a core fact (beds, baths, sqft, year built, location), lowers confidence: say so in the verdict. Never use an exempt owner's tax bill (`tax.owner_bill.reference_only`) as the investor's tax: use `tax.investor`. A value spread over 25% (`value.spread_pct`) goes in the comment; do not pick a value silently.
 - If money/listing inputs are missing or still profile-estimated, **run the `research` skill first** (or confirm the user already did).
 - **Market geo for UW inputs:** when linked `markets[]` has more than one geography with trends, **ask the user which geo level to use** before inserting market-derived values into the underwriting worksheet / hold projections (see below). Do not silently pick MSA vs zip vs neighborhood.
 - Score via strategy models (`apply_strategy`):
@@ -92,6 +93,7 @@ not the primary market alone. Growth score stays its own multi-geo rollup (no ap
 
 ```
 UW Progress:
+- [ ] 0. `get_deal_facts` (conflicts, unknown core facts, `value.spread_pct`, `tax.investor`, `open_questions`)
 - [ ] 1. Load deal (`get_deal` **core** by default) + `list_comments` / open `action_needed` via list tools or `view=overview` + `list_scenario_runs`
 - [ ] 2. Confirm income_strategy
 - [ ] 3. If needs_input / missing tax|HOA|rent|ADR|ARV|description|coords → the **`research`** skill

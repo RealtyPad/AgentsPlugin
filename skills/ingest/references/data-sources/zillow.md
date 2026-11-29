@@ -33,6 +33,7 @@ Sale **search** inventory and **detail** enrich (write-up, gallery, lat/lng, fac
 
 ## Gotchas
 
+- County records and Propwire now run in the import fact phase (`public_records` step). Do not scrape county CAD sites by hand; read `get_deal_facts` for what they returned.
 - These two allowlisted Actors **do not chain**.
 - Do **not** feed `startUrls` with bare `https://www.zillow.com/homedetails/<zpid>_zpid/` from the search Actor’s `url` — those fail (“No Zillow details to scrape”).
 - Do **not** set `searchResultsDatasetId` to an igolaizola dataset. That field is for a **different**, non-allowlisted ZIP search Actor.
