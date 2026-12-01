@@ -19,7 +19,7 @@ description: >-
 - **Read `utility_property_get` before UW.** A fact marked conflict, or unknown for a core fact (beds, baths, sqft, year built, location), lowers confidence: say so in the verdict. Never use an exempt owner's tax bill (the owner bill flagged `reference_only`) as the investor's tax: use the investor tax estimate. A value spread over 25% (`value.spread_pct`) goes in the comment; do not pick a value silently.
 - If money/listing inputs are missing or still profile-estimated, **run the `research` skill first** (or confirm the user already did).
 - **Market geo for UW inputs:** when linked `markets[]` has more than one geography with trends, **ask the user which geo level to use** before inserting market-derived values into the underwriting worksheet / hold projections (see below). Do not silently pick MSA vs zip vs neighborhood.
-- Score via strategy models (`apply_strategy`):
+- Score with the strategy model that matches the deal's income strategy:
   - `ltr` → **`cf_v1`** (exposes `monthly_cashflow`, `monthly_noi`, `annual_noi`, `cap_rate_pct`)
   - `str` → **`str_v1`** (needs `adr_nightly` + `occupancy_pct`; same NOI/cap keys)
   - `fix_flip` → **`flip_v1`** (needs `arv`; `hold_months` default 6)
@@ -96,7 +96,7 @@ UW Progress:
 - Read **comments + open `action_needed` handoffs** (and `scenario_get`) before recommending next steps — not a second observation diary.
 - **Read `utility_property_get` before UW.** A fact marked conflict, or unknown for a core fact (beds, baths, sqft, year built, location), lowers confidence: say so in the verdict. Never use an exempt owner's tax bill (the owner bill flagged `reference_only`) as the investor's tax: use the investor tax estimate. A value spread over 25% (`value.spread_pct`) goes in the comment; do not pick a value silently.
 - [ ] 2. Confirm income_strategy
-- [ ] 3. If needs_input / missing tax|HOA|rent|ADR|ARV|description|coords → the **`research`** skill
+- [ ] 3. If soft gaps / missing tax|HOA|rent|ADR|ARV|description|coords → the **`research`** skill
 - [ ] 3c. STR (and LTR when relevant): itemize **Recurring OpEx** via the **`opex`** skill / `deal_item_upsert` (cleaning/utilities/pool/PM/`capex_reserve`) — never bump `maintenance_pct`/`insurance_annual` as a blended proxy. Day-0 rehab → **Acquisition CapEx** via cost-estimate / repair items (not OpEx). Never duplicate the STR platform fee as an opex line. Optional starters: `uw_default_get().opex_templates`.
 - [ ] 3b. Trends: if multi-geo markets[] with series, present geo comparison for context. Hold CAGR defaults already composite local geos (+ appraisal when usable); ask the user only when overriding the **projection market** (chart / Prophet anchor) or worksheet comps. When county/msa/state supply/demand series exist (permits / jobs / pop / vacancy), cite them as **advisory context** in the UW comment — do not overwrite deal `vacancy_pct` or projection growth from them.
 - [ ] 4. Confirm purchase assumption (ask | bid | offer)

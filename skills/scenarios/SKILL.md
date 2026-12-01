@@ -53,7 +53,7 @@ Underwrite **delegates** matrix work here. Scenario-only passes (sensitivity, bi
 ```
 Scenario Progress:
 - [ ] 1. Load deal (`deal_get` core) + scenario_get; `comment_list` if revisiting
-- [ ] 2. If needs_input / missing money fields → the **`research`** skill first
+- [ ] 2. If soft gaps / missing money fields → the **`research`** skill first
 - [ ] 3. `scenario_run(deal_id, runs=[{label: "baseline ask"}])` — or set `fork_from_run_id` on a run to start from an existing one
 - [ ] 4. Review top ok cells (score / CF / spread by strategy × profile)
 - [ ] 5. Optional: more objects in `runs` (or a fork) with purchase_price / rent / ADR overrides; several variations go in one call
