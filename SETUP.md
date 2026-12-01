@@ -1,11 +1,11 @@
 # Setup
 
-This plugin connects Claude to RealtyPad's hosted MCP server at `https://app.realtypad.ai/mcp`. Authentication is OAuth in the client; this repo ships no credentials, tokens, or headers.
+This plugin connects Claude to RealtyPad's hosted MCP server at `https://mcp.realtypad.ai/v2`. Authentication is OAuth in the client; this repo ships no credentials, tokens, or headers.
 
 ## Prerequisites
 
 - A RealtyPad account (sign up at [realtypad.ai](https://realtypad.ai) if needed).
-- Claude Code or Cowork with plugin support. For Claude Chat alone, add the MCP connector directly: Settings → Apps → Developer mode → `https://app.realtypad.ai/mcp`.
+- Claude Code or Cowork with plugin support. For Claude Chat alone, add the MCP connector directly: Settings → Apps → Developer mode → `https://mcp.realtypad.ai/v2`.
 
 ## Claude Code
 
@@ -27,10 +27,10 @@ This plugin connects Claude to RealtyPad's hosted MCP server at `https://app.rea
 
 Ask Claude to:
 
-1. Call `list_deals` with `limit: 3` — confirms MCP connectivity and returns deals for your tenant.
+1. Call `deal_list` with `limit: 3` — confirms MCP connectivity and returns deals for your tenant.
 2. Load the `realtypad` skill — the operating manual and skill index ship with this plugin.
 
-If either call fails with auth or workspace errors, reconnect (below) before running ingest, research, triage, or underwrite workflows.
+If either call fails with auth or workspace errors, reconnect (below) before running import, research, triage, or underwrite workflows.
 
 ## Tenant and workspace
 
@@ -43,6 +43,6 @@ Your workspace is determined entirely by the OAuth session. Claude cannot infer 
 
 ## Local development
 
-- **Local API:** override the client MCP URL to `http://localhost:8000/mcp`. Do not commit tokens. Cursor cloud against localhost may need `mcp-remote`; see RealtyPad `docs/user/cursor-mcp.md`.
+- **Local API:** override the client MCP URL to `http://localhost:8000/v2`. Do not commit tokens. Cursor cloud against localhost may need `mcp-remote`; see RealtyPad `docs/user/cursor-mcp.md`.
 
 After any URL override, re-run OAuth if the client prompts for it.
