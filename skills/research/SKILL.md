@@ -128,7 +128,7 @@ For AS-IS / incomplete reno listings: set `needs_rehab=true` (do not invent CapE
 | HOA | Listing, HOA docs, builder page, MLS |
 | Rent | Listed rent, lease, comps; Zestimate = estimate |
 | ADR / occ | STR comps (`utility_comp_search(kind=str)`: `airroi`, `vrbo`), market reports — never invent |
-| ARV | Flip/wholesale: ≥3 sale comps — $/sqft×subject, then filtered sale comps; raw median last resort; appraisal is as-is, cross-check only. Screened comps only — check `uw_check` (`arv`, `comp_screen``. Redevelop: appraisal (exit/land value) first. Mark estimate; ≥5% method residual → explain or leave null |
+| ARV | Flip/wholesale: ≥3 sale comps — $/sqft×subject, then filtered sale comps; raw median last resort; appraisal is as-is, cross-check only. Screened comps only — check `uw_check` (`arv`, `comp_screen` with `comp_kind="sale"`). Redevelop: appraisal (exit/land value) first. Mark estimate; ≥5% method residual → explain or leave null |
 | Insurance | Quote or leave profile/STR default (flag estimated) |
 | Purchase | Ask, starting bid, or explicit offer — label which |
 | Listing description | Portal / MLS remarks — never invent |
