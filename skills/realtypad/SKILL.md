@@ -74,6 +74,46 @@ Session override **`strict`** (“be conservative”): LTR/STR fallback CF ≳ *
 
 **Quick Analyze / Auto import:** enqueue via web UI or MCP `automation_run_create` → poll `automation_run_get` (do not block one call). Goal=`import` — research only (no status/`deal_advance`). Existing deal: the same tool with `deal_id` + `goal=research|underwrite` (or `kind` for a single tab refresh). Planner + persona map (Critic/Brief target): the RealtyPad docs page `agents/automation-planner`.
 
+## End-to-end paths by persona
+
+One tool order per job. Each step names the skill that holds the detail. Skip a step only when its data is already on the deal. Every `utility_*` call reads; the write is the next step, by `source_id` or id.
+
+**Long-term rental (LTR)**
+
+1. `utility_listing_search(source, zip_code | city+state, …)` → pick keepers (the **`import`** skill).
+2. `deal_import(source_ids)` finishes in **one call**: it returns `created / deduped / failed` and each `deal_id` (no job to poll). Read `gaps` on each result.
+3. `utility_comp_search(kind="rent", address, deal_id)` → `deal_item_upsert(deal_id, kind="comp", source_ids)` for the comps you trust → `deal_update` the rent (the **`research`** skill).
+4. `utility_property_get(deal_id)` → county facts and conflicts; save with `deal_update(deal_id, property_source_id)`.
+5. `deal_item_upsert(deal_id, items=[{kind: "opex", …}, {kind: "repair", …}])` for Monthly costs and Fix-up costs (the **`opex`** and **`cost-estimate`** skills).
+6. `scenario_run(deal_id, runs=[…])` → `scenario_select(deal_id, run_id, income_strategy, financing_profile_id)` → `scenario_apply(deal_id, run_id)` (the **`scenarios`** skill). `scenario_project` for the hold table.
+7. `deal_advance(deal_ids=[…], dry_run=true)`, then `dry_run=false` to write the status (it writes the verdict comment itself) (the **`underwrite`** skill).
+
+**Flipper (fix and flip, wholesale)**
+
+1. `utility_listing_search` (`hud`, `auction`, `zillow`) → pick keepers.
+2. `deal_import(source_ids)` (one call; an auction imports as wholesale unless you pass `income_strategy`).
+3. `utility_comp_search(kind="sale", address, deal_id)` → save with `deal_item_upsert(kind="comp", source_ids)` → `uw_check(deal_id, checks=["comp_screen","arv"], comp_kind="sale")` → `deal_update` the `arv` only when you agree (the **`research`** skill).
+4. Repairs: `utility_image_analyze(deal_id, purpose="capex")`, `utility_material_search`, then `deal_item_upsert(items=[{kind: "repair", …}])` (the **`cost-estimate`** skill).
+5. Max offer: `scenario_run(deal_id, runs=[…], detail=true)`. A wholesale cell carries `end_buyer_max_price`, `max_contract_price` and `projected_assignment_fee`. For a flip, work back from ARV, repairs and the target profit in the offer stack (the **`distress`** skill), and say it is your calculation.
+6. `buybox_match(deal_id)` for flippers (flipper buy boxes use the total_roi criterion: read `criteria`), then `buybox_link` the fits (the **`buyers`** skill).
+
+**Short-term rental (STR)**
+
+1. `utility_listing_search` → pick keepers → `deal_import(source_ids, income_strategy="str")` (one call).
+2. `utility_comp_search(kind="str", source="airroi", address, deal_id)` (or `vrbo`) → save with `deal_item_upsert(kind="comp", source_ids)` → `deal_update` `adr_nightly` and `occupancy_pct` from the comps.
+3. `trend_get(deal_id, series=["adr","occupancy_pct"])`; when it is stale or missing, `trend_refresh(scope={deal_id}, gap_fill=true)` and poll `job_get` if it returns a job (the **`trends`** skill).
+4. `deal_item_upsert(items=[{kind: "opex", …}])`: cleaning per turnover, utilities, supplies. No platform fee line: the platform fee comes from `uw_default_get` (the **`opex`** skill).
+5. `scenario_run(deal_id, runs=[{strategies: ["str"], …}])` → `scenario_select` → `scenario_apply` (the **`scenarios`** skill).
+6. `deal_advance(deal_ids=[…], dry_run=true)` for the verdict.
+
+**Realtor (matching a buyer book)**
+
+1. `deal_import(source_ids)` (or `deal_import(address, income_strategy)` for an off-market house: it looks nothing up, so every fact is a gap) (the **`import`** skill).
+2. Research so the deal can be matched: `automation_run_create(deal_id, goal="research")` and poll `automation_run_get`, or fill it by hand (the **`research`** skill).
+3. `buybox_match(deal_id)` (buyers for the deal) or `buybox_match(box_id)` (deals for a buyer). Read `criteria` and `near_misses`; a near miss is not a match.
+4. `buybox_link(deal_id, links=[{box_id}])` for the fits.
+5. `buybox_share(shares=[{box_id, deal_id}])` → give the buyer the returned `url`. RealtyPad does not send it (the **`buyers`** skill).
+
 ## Workflow index
 
 | When | Skill |

@@ -49,7 +49,7 @@ Probate and open-data distress lists are not a source yet. Say so and offer web 
 ```
 Import Progress:
 - [ ] 1. Confirm geography, income_strategy, price ceiling, source, lead source
-- [ ] 2. utility_listing_search(source, zip_code | city+state, filters, max_results)
+- [ ] 2. utility_listing_search(source, zip_code | city+state, the source's native filters, max_results)
 - [ ] 3. Pick keepers from the items (ask, beds, baths, status); drop stale, pending and non-residential
 - [ ] 4. utility_listing_get(source_id) for each keeper you doubt (full detail, photos, description)
 - [ ] 5. deal_import(source_ids) in batches of up to 100
@@ -59,7 +59,7 @@ Import Progress:
 
 - Cost: each search is one provider run, cached for a day (an empty result for an hour). Repeating the same query is a cache hit. Use `refresh=true` only when the user wants a re-run. Keep `max_results` small first (default 25).
 - `utility_listing_get` takes a `source_id`, an `address` or a `listing_url` (with an optional `source`). Use it for a single known address or URL, and for detail on a keeper.
-- `deal_import` returns `requested / created / deduped / failed` and `deals[{source_id, deal_id, deduped, error?}]`. Report the counts, retry only the failed rows.
+- **`deal_import` completes in one call.** No job, nothing to poll: it returns `requested / created / deduped / failed` and `deals[{source_id, deal_id, deduped, error?}]` (it also lists data gaps such as `hoa_unknown`, `tax_unknown`). Report the counts, retry only the failed rows.
 - Single address or URL, first pass with research: `automation_run_create(goal=import, address | listing_url)`, then poll `automation_run_get`. Do not block on one call.
 
 ## Enrich check

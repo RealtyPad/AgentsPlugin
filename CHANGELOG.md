@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+DEV-817: one end-to-end v2 workflow path per persona.
+
+- The `realtypad` skill has a new section, "End-to-end paths by persona": long-term rental (search, import, comps, property, items, scenario, advance), flipper (search, import, comps, repairs, max offer, buyer match), short-term rental (search, import, STR comps, trends, opex, scenario) and realtor (import, research, buyer match, link, share). Every step names the real v2 tool.
+- The `import` skill says that `deal_import` completes in one call (no job to poll) and lists real `utility_listing_search` arguments only.
+- The `research` skill passes `comp_kind="sale"` to the ARV comp screen.
+- No v1 tool name appears in any skill.
+
 ## 0.3.0
 
 Skills move to the RealtyPad MCP v2 tool surface (ADR-0011, epic DEV-758; issue DEV-768). v1 tool names no longer appear in any skill.
