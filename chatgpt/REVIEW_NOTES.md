@@ -11,7 +11,7 @@ Listing data sources. RealtyPad does not hold its own listing feed. The listing 
 Tools that delete, publish, share or send:
 - Delete: deal_delete, deal_item_delete, contact_delete, contact_merge.
 - Publish or share: contact_share (promote mode), buybox_share.
-- Send: buybox_message_create, comment_create.
+- Send: buybox_message_create. (comment_create writes an internal note in the user's own workspace and sends nothing.)
 No tool pays anyone or moves money. The package has no checkout, subscription or purchase flow.
 
 Sign-in is OAuth with dynamic client registration on app.realtypad.ai. Reviewer account details are entered in the dashboard.
