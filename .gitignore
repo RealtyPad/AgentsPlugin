@@ -10,3 +10,5 @@
 
 # Local scratch and Dev worktrees (SDLC Development runs)
 .tmp/
+
+chatgpt/dist/

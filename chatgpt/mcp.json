@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "realtypad": {
+      "type": "streamable-http",
+      "url": "https://mcp.realtypad.ai/v2",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://app.realtypad.ai/mcp/authorize",
+            "tokenUrl": "https://app.realtypad.ai/mcp/token",
+            "registrationUrl": "https://app.realtypad.ai/mcp/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

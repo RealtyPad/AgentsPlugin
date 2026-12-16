@@ -1,0 +1,8 @@
+{
+  "_note": "Filled by MAR-125. Submission build needs exactly 5 positive and 3 negative cases and a demo_recording_url. See chatgpt/README.md.",
+  "test_cases": {
+    "positive": [],
+    "negative": []
+  },
+  "demo_recording_url": ""
+}
