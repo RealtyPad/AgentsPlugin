@@ -1,0 +1,55 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "realtypad",
+  "version": "1.0.0",
+  "description": "Work on your RealtyPad real estate deals from ChatGPT: import, research, underwrite and track deals, and work with buyers and contacts.",
+  "author": {
+    "name": "RealtyPad",
+    "url": "https://realtypad.ai"
+  },
+  "homepage": "https://realtypad.ai",
+  "repository": "https://github.com/RealtyPad/AgentsPlugin",
+  "license": "MIT",
+  "keywords": [
+    "realtypad",
+    "real-estate",
+    "underwriting",
+    "investing",
+    "deals"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "RealtyPad",
+        "shortDescription": "Real estate deal workspace",
+        "longDescription": "RealtyPad is a workspace for real estate investors to find, underwrite and track deals. This plugin connects ChatGPT to your own RealtyPad workspace, so you can work on your deals by chat.\n\nWhat you can do\n- Search listing portals, then import the listings you choose as deals in your pipeline.\n- Look up property details, comparable properties, local material costs, market trends and local growth signals.\n- Underwrite cashflow, flip, wholesale and redevelopment deals: check inputs against comparables, compare financing and strategy scenarios, and apply the one you pick.\n- Keep deals organized: move a deal along your pipeline, edit its details, record repair and monthly cost line items, add observations and comments, and re-score deals.\n- Work with buyers and contacts: define buy boxes, match deals to them, link contacts, and read or reply to buyer messages on a deal.\n- Search across your workspace, read RealtyPad's help docs, and start and follow research runs on a deal.\n\nWho it is for\nIndividual investors, wholesalers and small teams who already use RealtyPad. You sign in with your RealtyPad account the first time you connect.\n\nYour data\nThe tools work only inside your own RealtyPad workspace, with the access of the account you sign in with. Property, listing and market lookups read public sources.\n\nTools that delete, publish, share or send\nAsk ChatGPT to show you what it will do before it uses any of these.\n- Delete: deal_delete removes a deal permanently, deal_item_delete removes a line item from a deal, contact_delete removes contacts, and contact_merge folds duplicate contacts into one and deletes the extra copies. Deletes and merges cannot be undone.\n- Publish or share: contact_share in promote mode publishes a contact to a shared directory that every RealtyPad workspace can see. buybox_share creates share links for a buyer profile.\n- Send: buybox_message_create posts a reply to a buyer on a deal thread.\nNo tool pays anyone or moves money.\n\nLimits\nResults depend on public data and on the numbers you provide. Estimates are not appraisals and are not legal, tax or investment advice. Check key figures before you act on them.",
+        "developerName": "RealtyPad",
+        "category": "Productivity",
+        "websiteURL": "https://realtypad.ai",
+        "supportURL": "https://realtypad.ai/support",
+        "privacyPolicyURL": "https://app.realtypad.ai/policy/privacy",
+        "termsOfServiceURL": "https://app.realtypad.ai/policy/terms",
+        "defaultPrompt": [
+          "List my active deals and summarize where each one stands.",
+          "Underwrite my newest deal and compare financing scenarios.",
+          "Which of my buy boxes match my newest deal?"
+        ],
+        "brandColor": "#1F6B4F",
+        "brandColorDark": "#3FC98D",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "publication": {
+        "countries": [
+          "US"
+        ],
+        "release_notes": "First release. Connect ChatGPT to your RealtyPad workspace to import, research, underwrite and track real estate deals, and to work with buyers and contacts."
+      },
+      "review": {
+        "commerce": false
+      }
+    }
+  }
+}

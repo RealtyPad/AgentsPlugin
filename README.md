@@ -52,6 +52,8 @@ ChatGPT needs the **public HTTPS** MCP URL. Localhost will not work.
 
 **Plugin (skills + MCP together):** this package also has `.codex-plugin/plugin.json` for ChatGPT/Codex. Public directory listing is review-gated; until then, use the connector plus these skills if the plugin is installed from a local/workspace source.
 
+The ZIP for OpenAI's plugin directory is built from [`chatgpt/`](chatgpt/README.md); it has its own version and does not change the manifests above.
+
 ## Layout
 
 ```text
