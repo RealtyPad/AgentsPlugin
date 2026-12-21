@@ -11,7 +11,7 @@ Source for the ZIP that Diego uploads to OpenAI's plugin directory (Agent Plugin
 | `plugin.json` | Manifest and listing text (`extensions["com.openai"]`: interface, publication, `review.commerce`) |
 | `mcp.json` | The one remote server, OAuth with dynamic client registration. No headers, no secrets |
 | `assets/` | `logo`, `logo-dark`, `icon`, `icon-dark` (square PNG, made from `assets/realtypad-logo.png` by `make_assets.py`) |
-| `review.json` | Test cases and demo video URL, merged into the ZIP by the submission build. **Empty until MAR-125 fills it** |
+| `review.json` | Test cases and demo video URL, merged into the ZIP by the submission build. Test cases from MAR-125; `demo_recording_url` is filled after VID-14 is delivered |
 | `REVIEW_NOTES.md` | Text for Diego to paste into the portal's reviewer notes (not in the ZIP) |
 | `schemas/` | Copies of the two Agent Plugins JSON Schemas (1.0.0) used by the build |
 | `build.py` | Validates and writes the ZIP |
@@ -33,7 +33,7 @@ The ZIP lands in `chatgpt/dist/` (gitignored), with `plugin.json`, `mcp.json` an
 
 ## Fill the review file (MAR-125)
 
-MAR-125 writes and runs the test cases and records the demo video. Put them in `review.json` (`test_cases.positive`, `test_cases.negative`, `demo_recording_url`), then run the submission build. A follow-up DEV issue imports them.
+MAR-125 writes and runs the test cases and records the demo video. Put them in `review.json` (`test_cases.positive`, `test_cases.negative`, `demo_recording_url`), then run the submission build. DEV-1621 imported the cases; the demo URL (VID-14) is the last missing value.
 
 ## Upload and dashboard steps
 
