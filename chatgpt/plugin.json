@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "realtypad",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Work on your RealtyPad real estate deals from ChatGPT: import, research, underwrite and track deals, and work with buyers and contacts.",
   "author": {
     "name": "RealtyPad",
@@ -45,7 +45,7 @@
         "countries": [
           "US"
         ],
-        "release_notes": "First release. Connect ChatGPT to your RealtyPad workspace to import, research, underwrite and track real estate deals, and to work with buyers and contacts."
+        "release_notes": "Connect ChatGPT to your RealtyPad workspace to import, research, underwrite and track real estate deals, and to work with buyers and contacts. This update adds the review test cases and the demo video link for the directory submission."
       },
       "review": {
         "commerce": false

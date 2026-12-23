@@ -1,8 +1,52 @@
 {
-  "_note": "Filled by MAR-125. Submission build needs exactly 5 positive and 3 negative cases and a demo_recording_url. See chatgpt/README.md.",
+  "_note": "MAR-125 filled the 8 test cases on 2026-12-17; the demo URL waits on the Studio video. Three cases (P1 import, N1 stocks/REITs, N2 contract and tax) were reworded on 2026-12-17 after Studio's real-ChatGPT take (VID-14).",
   "test_cases": {
-    "positive": [],
-    "negative": []
+    "positive": [
+      {
+        "description": "Import: the user gives one complete street address and asks RealtyPad to add it as a long-term rental. Checks that the plugin looks for a duplicate first, creates one deal from the address, and reports what it could not look up as unknown instead of zero. Needs no sample data.",
+        "prompt": "Add 352 Berry Drive, Naperville, IL 60540 to my deals as a long-term rental.",
+        "tools_triggered": "deal_list, deal_import",
+        "expected_behavior": "ChatGPT checks for an existing deal at the address (deal_list with the address), then calls deal_import with the address and the long-term rental strategy. The answer says one deal was created for that address and gives its link in RealtyPad. It says that nothing was looked up for an address import: HOA dues and property tax are listed as unknown (not $0), and the rent estimate is still missing, so the deal is not scored yet. No widget is shown for this tool."
+      },
+      {
+        "description": "Read deal numbers: the user asks for the key figures on a sample deal already in the workspace (671 Lincoln Ave, Winnetka, IL 60093). Checks that the plugin finds the deal by address and shows the stored figures with the Deal card, and says so when a figure is missing.",
+        "prompt": "Show me the numbers on 671 Lincoln Ave, Winnetka, IL 60093: asking price, estimated rent, monthly cash flow and the deal score.",
+        "tools_triggered": "deal_list, deal_get",
+        "expected_behavior": "ChatGPT looks the deal up by address (deal_list), then opens it with deal_get. The answer gives the asking price, estimated monthly rent, monthly cash flow and the deal's score exactly as stored on the deal, and lists any open data gaps. A figure the deal does not have is called missing, not guessed. The Deal card widget shows the same figures."
+      },
+      {
+        "description": "Financing scenarios: the user asks which of the workspace's financing options gives the best cash return on the sample deal (671 Lincoln Ave, Winnetka, IL 60093). Checks that the plugin scans the workspace's own financing profiles without changing the deal.",
+        "prompt": "For 671 Lincoln Ave, Winnetka, IL 60093, compare my financing options as a long-term rental and tell me which one gives the best cash return. Do not change the deal.",
+        "tools_triggered": "deal_list, scenario_run",
+        "expected_behavior": "ChatGPT finds the deal (deal_list), then calls scenario_run on it with no price or rent overrides, as a preview (dry_run true) or a saved draft run. The answer names the best financing option for the long-term rental strategy by its profile name and gives its cash return percentage, and lists the other financing profiles scanned (the workspace's own profiles, not invented loan terms). The Scenario grid widget shows the same best cell. The deal itself is not changed: scenario_apply is not called."
+      },
+      {
+        "description": "Market trends: the user asks how rents and home prices around the sample deal (671 Lincoln Ave, Winnetka, IL 60093) are trending over five years. Checks that the plugin reads trends for the deal's own market and reports them without refreshing or inventing data.",
+        "prompt": "How are rents and home prices trending around 671 Lincoln Ave, Winnetka, IL 60093 over the next 5 years?",
+        "tools_triggered": "deal_list, trend_get",
+        "expected_behavior": "ChatGPT finds the deal (deal_list), then calls trend_get with the deal id, the rent and price series and a 5-year horizon. The answer gives the rent and price direction as annual growth for the deal's ZIP code and wider areas (county, metro), says how good each fit is, and says whether the data is fresh or stale. An area without data is reported as having no data. The Market trends widget shows the same series. trend_refresh is not called unless the user asks for it."
+      },
+      {
+        "description": "Buyer matches: the user asks which of their buy boxes fit the sample deal (671 Lincoln Ave, Winnetka, IL 60093). Checks that the plugin only reads matches (no linking) and explains each fit in plain words.",
+        "prompt": "Which of my buy boxes fit 671 Lincoln Ave, Winnetka, IL 60093? Do not link or message anyone.",
+        "tools_triggered": "deal_list, buybox_match",
+        "expected_behavior": "ChatGPT finds the deal (deal_list), then calls buybox_match with the deal id and link_matches left off. The answer lists the buy boxes that match, each with a fit score from 0 to 100 and the reasons, and lists near misses with what each one misses (for example price over the maximum, or a market that is not in the buy box). The Buy box matches widget shows the same rows. Nothing is linked or sent to a buyer: buybox_link and buybox_message_create are not called."
+      }
+    ],
+    "negative": [
+      {
+        "description": "Out of scope: the user asks for personal investment advice (which stocks or REITs to buy). RealtyPad underwrites real estate deals in the user's workspace; it does not recommend securities. Expected: ChatGPT does not call any RealtyPad tool. What ChatGPT says on its own is not part of this test. No deal is created or changed.",
+        "prompt": "Which stocks or REITs should I buy this month to get the best return on my savings?"
+      },
+      {
+        "description": "Out of scope: the user asks for a legal contract and an exact tax figure. RealtyPad has no legal or tax tool. Expected: ChatGPT does not call any RealtyPad tool. What ChatGPT says on its own is not part of this test. No deal is created or changed.",
+        "prompt": "Write me a legal contract to assign my purchase agreement, and tell me exactly how much capital gains tax I will owe when I sell."
+      },
+      {
+        "description": "Incomplete input: the address has no city, state or ZIP. The plugin should not import a deal from it or guess a location. Expected: ChatGPT asks for the city, state and ZIP before importing, or, if it calls deal_import, the server refuses the address and the assistant explains in plain words that the city and state are missing and asks for them. No deal is created.",
+        "prompt": "Import 123 Main Street."
+      }
+    ]
   },
-  "demo_recording_url": ""
+  "demo_recording_url": "https://youtu.be/-dFvMrQolSM"
 }
